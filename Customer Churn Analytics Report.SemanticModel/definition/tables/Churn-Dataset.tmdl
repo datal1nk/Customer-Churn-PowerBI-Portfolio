@@ -1,0 +1,290 @@
+table Churn-Dataset
+	lineageTag: 1c887c73-b069-43de-a6aa-cfeb327e9bb1
+
+	column customerID
+		dataType: string
+		lineageTag: 1bbdc8a4-6cff-4f4b-a3f9-ad5f8c73f3b3
+		summarizeBy: none
+		sourceColumn: customerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 2a4c2a37-ee0e-4033-8fe6-c22f629fb708
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeniorCitizen
+		dataType: string
+		lineageTag: 652c4e1d-4ec7-454d-9927-2fc810a48703
+		summarizeBy: none
+		sourceColumn: SeniorCitizen
+
+		annotation SummarizationSetBy = Automatic
+
+	column Partner
+		dataType: string
+		lineageTag: cc54dc98-1296-43a7-a5d1-7877188d4f5a
+		summarizeBy: none
+		sourceColumn: Partner
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dependents
+		dataType: string
+		lineageTag: 997fc037-a5fb-49df-98e5-24d018dc3623
+		summarizeBy: none
+		sourceColumn: Dependents
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure
+		dataType: int64
+		formatString: 0
+		lineageTag: a8bcadda-5068-4d45-abab-f7da29ef8141
+		summarizeBy: sum
+		sourceColumn: tenure
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhoneService
+		dataType: string
+		lineageTag: e6870ddf-6487-4065-965a-491baae44c5b
+		summarizeBy: none
+		sourceColumn: PhoneService
+
+		annotation SummarizationSetBy = Automatic
+
+	column MultipleLines
+		dataType: string
+		lineageTag: c849b8ed-ed2e-425b-b5dc-22137d21b876
+		summarizeBy: none
+		sourceColumn: MultipleLines
+
+		annotation SummarizationSetBy = Automatic
+
+	column InternetService
+		dataType: string
+		lineageTag: 25b93d0c-b7d3-4434-bece-3fe9c17e389d
+		summarizeBy: none
+		sourceColumn: InternetService
+
+		annotation SummarizationSetBy = Automatic
+
+	column OnlineSecurity
+		dataType: string
+		lineageTag: 9661c9f7-ff6c-4872-96fa-70d82df10022
+		summarizeBy: none
+		sourceColumn: OnlineSecurity
+
+		annotation SummarizationSetBy = Automatic
+
+	column OnlineBackup
+		dataType: string
+		lineageTag: 21284b07-116f-4eab-b034-acdeb97d4c29
+		summarizeBy: none
+		sourceColumn: OnlineBackup
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeviceProtection
+		dataType: string
+		lineageTag: 5fd246aa-3a87-4d2b-813a-9c95e7cfd390
+		summarizeBy: none
+		sourceColumn: DeviceProtection
+
+		annotation SummarizationSetBy = Automatic
+
+	column TechSupport
+		dataType: string
+		lineageTag: ca030ba2-0923-416f-8ec9-40d6fa6af245
+		summarizeBy: none
+		sourceColumn: TechSupport
+
+		annotation SummarizationSetBy = Automatic
+
+	column StreamingTV
+		dataType: string
+		lineageTag: 31b9ca9a-3721-408a-99c0-2d633de692cc
+		summarizeBy: none
+		sourceColumn: StreamingTV
+
+		annotation SummarizationSetBy = Automatic
+
+	column StreamingMovies
+		dataType: string
+		lineageTag: c582e9e9-a151-4f58-b900-5918ac4b7219
+		summarizeBy: none
+		sourceColumn: StreamingMovies
+
+		annotation SummarizationSetBy = Automatic
+
+	column Contract
+		dataType: string
+		lineageTag: 5926279c-7452-483c-8d23-abb3fc27fce1
+		summarizeBy: none
+		sourceColumn: Contract
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaperlessBilling
+		dataType: string
+		lineageTag: ba00acda-f207-419d-a726-78c2bf7204fc
+		summarizeBy: none
+		sourceColumn: PaperlessBilling
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 17bd353a-fe57-4124-9acb-e7173cc47e71
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthlyCharges
+		dataType: double
+		lineageTag: 0a24733c-8159-4de5-b31c-8c00b850f3ce
+		summarizeBy: sum
+		sourceColumn: MonthlyCharges
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TotalCharges
+		dataType: double
+		lineageTag: c1d6b46b-3802-454b-b975-0184387da174
+		summarizeBy: sum
+		sourceColumn: TotalCharges
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column numAdminTickets
+		dataType: int64
+		formatString: 0
+		lineageTag: 963c12f7-12c5-4289-8804-500c32ca760b
+		summarizeBy: sum
+		sourceColumn: numAdminTickets
+
+		annotation SummarizationSetBy = Automatic
+
+	column numTechTickets
+		dataType: int64
+		formatString: 0
+		lineageTag: 6de63dfe-282c-4bc3-b623-32808b970317
+		summarizeBy: sum
+		sourceColumn: numTechTickets
+
+		annotation SummarizationSetBy = Automatic
+
+	column Churn
+		dataType: string
+		lineageTag: 6137d35b-0fe6-4828-868d-1d9b2f96af1b
+		summarizeBy: none
+		sourceColumn: Churn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Flag'
+		dataType: int64
+		formatString: 0
+		lineageTag: 01a0cf6a-1427-48d8-b35e-65405e922cff
+		summarizeBy: sum
+		sourceColumn: Churn Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tenure Band Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: f9348d99-fe13-4e28-b5b9-33ac76372b46
+		summarizeBy: sum
+		sourceColumn: Tenure Band Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Tickets'
+		dataType: int64
+		formatString: 0
+		lineageTag: 464f1a44-56bd-48df-b24c-154f877d804b
+		summarizeBy: sum
+		sourceColumn: Total Tickets
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tenure Band'
+		dataType: string
+		lineageTag: 4ab66476-563a-4598-80e0-89845dc7252e
+		summarizeBy: none
+		sourceColumn: Tenure Band
+		sortByColumn: 'Tenure Band Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Ticket Group'
+		dataType: string
+		lineageTag: a2fc0c4a-dd4b-4cc2-a438-c16236bb88b1
+		summarizeBy: none
+		sourceColumn: Total Ticket Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tech Ticket Group'
+		dataType: string
+		lineageTag: dcab3142-81c7-42d1-8a29-a13b0903db33
+		summarizeBy: none
+		sourceColumn: Tech Ticket Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tech Ticket Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: caa469d3-86d8-4500-9188-ba9a7c2988d9
+		summarizeBy: sum
+		sourceColumn: Tech Ticket Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Churn-Dataset = m
+		mode: import
+		source = ```
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\demet\OneDrive\Desktop\Documents\Power BI Portfolio\Customer Churn Analytics Dashboard\Customer Churn Analytics Data\02 Customer Churn-Dataset.xlsx"), null, true),
+				  #"Navigation 1" = Source{[Item = "01 Churn-Dataset", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Inserted conditional column" = Table.AddColumn(#"Promoted headers", "Churn Flag", each if [Churn] = "Yes" then 1 else if [Churn] = "No" then 0 else ""),
+				  #"Inserted conditional column 1" = Table.AddColumn(#"Inserted conditional column", "Tenure Band", each if [tenure] <= 6 then "0-6 Months" else if [tenure] <= 12 then "7-12 Months" else if [tenure] <= 24 then "13-24 Months" else if [tenure] <= 48 then "25-48 Months" else "49-72 Months"),
+				  #"Inserted conditional column 2" = Table.AddColumn(#"Inserted conditional column 1", "Tenure Band Sort", each if [tenure] <= 6 then "1" else if [tenure] <= 12 then "2" else if [tenure] <= 24 then "3" else if [tenure] <= 48 then "4" else "5"),
+				  #"Added custom" = Table.AddColumn(#"Inserted conditional column 2", "Total Tickets", each [numAdminTickets] + [numTechTickets]),
+				  #"Inserted conditional column 3" = Table.AddColumn(#"Added custom", "Total Ticket Group", each if [Total Tickets] = 0 then "No Tickets" else if [Total Tickets] <= 2 then "1-2 Tickets" else if [Total Tickets] <= 4 then "3-4 Tickets" else "5+ Tickets"),
+				  Custom = Table.AddColumn(#"Inserted conditional column 3", "Tech Ticket Group", 
+				each if [numTechTickets] = 0 then "No Tickets" 
+				else if [numTechTickets] <= 2 then "1-2 Tickets" 
+				else if [numTechTickets] <= 4 then "3-4 Tickets" 
+				else "5+ Tickets"),
+				  #"Custom 1" = Table.AddColumn(Custom, "Tech Ticket Sort", 
+				each if [numTechTickets] = 0 then 0 
+				else if [numTechTickets] = 1 then 1
+				else if [numTechTickets] = 2 then 2
+				else if [numTechTickets] = 3 then 3
+				else 4),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Custom 1", {{"customerID", type text}, {"gender", type text}, {"SeniorCitizen", type text}, {"Partner", type text}, {"Dependents", type text}, {"tenure", Int64.Type}, {"PhoneService", type text}, {"MultipleLines", type text}, {"InternetService", type text}, {"OnlineSecurity", type text}, {"OnlineBackup", type text}, {"DeviceProtection", type text}, {"TechSupport", type text}, {"StreamingTV", type text}, {"StreamingMovies", type text}, {"Contract", type text}, {"PaperlessBilling", type text}, {"PaymentMethod", type text}, {"MonthlyCharges", type number}, {"TotalCharges", type number}, {"numAdminTickets", Int64.Type}, {"numTechTickets", Int64.Type}, {"Churn", type text}, {"Churn Flag", Int64.Type}, {"Tenure Band Sort", Int64.Type}, {"Total Tickets", Int64.Type}, {"Total Ticket Group", type text}, {"Tech Ticket Group", type text}, {"Tech Ticket Sort", Int64.Type}}),
+				  #"Replaced value" = Table.ReplaceValue(#"Changed column type", "1", "Yes", Replacer.ReplaceText, {"SeniorCitizen"}),
+				  #"Replaced value 1" = Table.ReplaceValue(#"Replaced value", "0", "No", Replacer.ReplaceText, {"SeniorCitizen"}),
+				  #"Replaced value 2" = Table.ReplaceValue(#"Replaced value 1", "No", "No internet service", Replacer.ReplaceText, {"InternetService"})
+				in
+				  #"Replaced value 2"
+				```
+
+	annotation PBI_ResultType = Table
+

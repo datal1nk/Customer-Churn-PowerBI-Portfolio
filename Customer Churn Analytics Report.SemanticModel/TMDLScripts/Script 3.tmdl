@@ -1,0 +1,281 @@
+createOrReplace
+
+    ref table 'Churn Measures Table'
+
+        /// Calculates the average monthly charge per customer within the current filter context. Includes both churned and retained customers unless filtered otherwise. Useful for comparing customer spending across contracts, services, and churn status.
+        measure 'Average Monthly Charge' = AVERAGE('Churn-Dataset'[MonthlyCharges])
+            formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+            displayFolder: Financials
+            lineageTag: 935a673a-1b1e-47e8-b1fb-0addfbc09020
+
+            annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+
+        /// Calculates the average number of technical support tickets per customer within the current filter context. Includes customers with zero tickets. Used to investigate associations between technical support activity and customer churn.
+        measure 'Average Tech Tickets' = AVERAGE('Churn-Dataset'[numTechTickets])
+            formatString: #,0.00
+            displayFolder: Tickets
+            lineageTag: 3a01f345-dc87-4975-808c-1282e927c21e
+
+
+        /// Calculates the average number of technical support tickets for customers whose churn status is Yes. Applies a churn filter to the Average Tech Tickets measure while retaining other report filters. Useful for comparing support activity among churned customers with the broader customer population.
+        measure 'Average Tech Tickets - Churned' = CALCULATE([Average Tech Tickets],'Churn-Dataset'[Churn]="Yes")
+            formatString: #,0.00
+            displayFolder: Tickets
+            lineageTag: c5d8838c-1511-4132-b929-18a635476c0e
+
+
+        /// Calculates average customer tenure in months within the current filter context. Includes churned and retained customers unless filtered otherwise. Useful for identifying differences in customer longevity across contract types, services, and customer segments.
+        measure 'Average Tenure' = AVERAGE('Churn-Dataset'[tenure])
+            formatString: #,0.00
+            displayFolder: Tenure
+            lineageTag: 8c35f3c8-a6e1-4447-aec4-fc2322f3f4e4
+
+
+        /// Calculates average customer tenure in months for customers whose churn status is Yes. Applies a churn filter to Average Tenure while retaining other report filters. Helps identify whether customer departures are concentrated among customers with shorter or longer tenure.
+        measure 'Average Tenure - Churned' = CALCULATE([Average Tenure],'Churn-Dataset'[Churn]="Yes")
+            formatString: #,0.00
+            displayFolder: Tenure
+            lineageTag: 26f2a962-4092-4675-8da5-65636694a0ab
+
+
+        /// Generates a dynamic chart title by combining the text Churn Rate by with the currently selected category from the Churn Analysis Dimension field parameter. Intended for a single selected category. Multiple selections may cause an ambiguous result, and the returned value may be a technical field reference rather than a friendly display label.
+        measure 'Churn Analysis Title' = ```
+                
+                "Churn Rate by " 
+                    &VALUES('Churn Analysis Dimension'[Select a Category to Update Graph Below]
+                    )
+                ```
+            lineageTag: 5ff7b57f-3286-4c33-92de-5cc17b070cdb
+
+
+        /// Calculates the percentage of customers whose churn status is Yes by dividing Churned Customers by Total Customers within the current filter context. Used as the primary churn KPI and for comparisons across customer segments. Represents the proportion of churned customers in the dataset rather than a time-based churn rate because no churn event period is included in the calculation.
+        measure 'Churn Rate' =
+                
+                DIVIDE(
+                    [Churned Customers],
+                    [Total Customers]
+                )
+            formatString: 0.00%;-0.00%;0.00%
+            lineageTag: 03e0cefc-506b-4247-8e2c-19eab2d6e44e
+
+
+        /// Calculates the difference in percentage points between the current segment churn rate and a comparison churn rate that ignores filters on Contract, InternetService, PaymentMethod, TechSupport, OnlineSecurity, and Tenure Band. Other filters remain active, so the comparison is not necessarily the overall unfiltered churn rate. Positive values indicate higher churn than the comparison group, while negative values indicate lower churn.
+        measure 'Churn Rate Variance' =
+                
+                [Churn Rate]
+                    - CALCULATE(
+                        [Churn Rate],
+                        REMOVEFILTERS(
+                            'Churn-Dataset'[Contract],
+                            'Churn-Dataset'[InternetService],
+                            'Churn-Dataset'[PaymentMethod],
+                            'Churn-Dataset'[TechSupport],
+                            'Churn-Dataset'[OnlineSecurity],
+                            'Churn-Dataset'[Tenure Band]
+                        )
+                    )
+            formatString: 0.00%;-0.00%;0.00%
+            lineageTag: 0ddca1ac-8c21-46be-a067-87ee3fa34eda
+
+
+        /// Counts distinct customers whose churn status is Yes within the current filter context. Uses the Total Customers measure with an explicit churn filter. Represents the number of customers identified as churned in the dataset and supports churn rate, financial exposure, and retention scenario calculations.
+        measure 'Churned Customers' =
+                
+                CALCULATE(
+                    [Total Customers],
+                    'Churn-Dataset'[Churn] = "Yes"
+                )
+            formatString: #,0
+            displayFolder: Churn
+            lineageTag: 8e2e14fe-d68e-464e-b0a1-51bb746d442c
+
+
+        /// Calculates the sum of monthly charges associated with customers whose churn status is Yes. Retains other report filters to support segment-level analysis. Represents monthly billing amounts associated with churned customers and should not be interpreted as verified realized revenue loss or a forecast of future lost revenue.
+        measure 'Churned Monthly Charges' = CALCULATE([Total Monthly Charges],'Churn-Dataset'[Churn]="Yes")
+            formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+            displayFolder: Financials
+            lineageTag: cb9c2710-72af-4398-acf2-b5efe54e00fd
+
+            annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+
+        /// Calculates the percentage of total monthly charges associated with churned customers within the current filter context. Divides Churned Monthly Charges by Total Monthly Charges and returns zero when the denominator is zero or blank. Useful for comparing the financial share associated with churn against the percentage of customers who churned.
+        measure 'Churned Monthly Charges %' = DIVIDE([Churned Monthly Charges],[Total Monthly Charges],0)
+            formatString: 0.00%;-0.00%;0.00%
+            displayFolder: Financials
+            lineageTag: 84c6fbbf-b453-405c-a135-be5dcbed1865
+
+
+        /// Returns the selected page name from the PageContext table when exactly one page name is in the filter context. Returns Unknown when no single page name can be determined. Intended for page-aware report elements and navigation logic rather than customer churn analysis.
+        measure 'Current Page' =
+                
+                SELECTEDVALUE(
+                    PageContext[PageName],
+                    "Unknown"
+                )
+            lineageTag: c39449a0-4103-41a9-a413-627551ba4a9f
+
+
+        /// Estimates the number of previously churned customers that could be retained under the selected hypothetical churn reduction scenario. Multiplies Churned Customers by Selected Reduction Rate and rounds to the nearest whole customer. This is a scenario calculation rather than a predictive model or an estimate based on observed intervention effectiveness.
+        measure 'Customers Potentially Retained' =
+                
+                ROUND([Churned Customers] * [Selected Reduction Rate], 0)
+            formatString: #,0
+            lineageTag: 87b6c0d2-66cd-47b5-ad45-0fea864d2a04
+
+
+        /// Generates a dynamic bar chart title using the selected metric and analysis dimension from two field parameters. SUMMARIZE includes each parameter's field reference to handle its composite-key structure. When exactly one metric and one dimension are selected, the title follows the format Metric by Dimension. Otherwise, it displays Customer Churn Analysis. Used to support interactive metric and dimension switching.
+        measure 'Dynamic Bar Chart Title' = ```
+                
+                VAR SelectedDimension=
+                    SELECTCOLUMNS(
+                        SUMMARIZE(
+                            'Churn Analysis Dimension',
+                            'Churn Analysis Dimension'[Select a Category to Update Graph Below],
+                            'Churn Analysis Dimension'[FieldParameter Fields]
+                        ),
+                        "Label",
+                        'Churn Analysis Dimension'[Select a Category to Update Graph Below]
+                    )
+                VAR SelectedMetric = 
+                    SELECTCOLUMNS(
+                        SUMMARIZE(
+                            'Churn Metric Selector',
+                            'Churn Metric Selector'[Churn Metric Selector],
+                            'Churn Metric Selector'[Churn Metric Selector Fields]
+                        ),
+                        "Label",
+                        'Churn Metric Selector'[Churn Metric Selector]
+                    )
+                
+                RETURN
+                    IF(COUNTROWS(SelectedDimension)=1
+                            && COUNTROWS(SelectedMetric)=1,
+                        CONCATENATEX(SelectedMetric, [Label])
+                            & " by "
+                            & CONCATENATEX(SelectedDimension, [Label]),
+                        "Customer Churn Analysis"
+                    )
+                ```
+            lineageTag: a59e43d7-cd8c-4f73-b590-3dc85203db95
+
+
+        /// Attempts to return the selected field reference from the Churn Analysis Dimension parameter. Intended for dynamic report labeling. This expression references the parameter's technical field reference rather than its friendly display label and may not produce an appropriate user-facing title.
+        measure 'Field Parameter Title' = SELECTEDVALUE('Churn Analysis Dimension'[FieldParameter Fields])
+            lineageTag: 8aade090-9282-456a-b65f-758b3c23014d
+
+
+        /// Estimates the monthly charges that could potentially be preserved under the selected hypothetical churn reduction scenario. Multiplies monthly charges associated with churned customers by the selected reduction rate. Assumes the selected percentage applies proportionally to those charges. This is an illustrative financial scenario, not verified recoverable revenue or a forecast.
+        measure 'Monthly Charges Potentially Retained' = [Churned Monthly Charges] *[Selected Reduction Rate]
+            formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+            lineageTag: a7ee4336-0027-4431-9183-b3379dd56f87
+
+            annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+
+        /// Creates a dynamic executive summary combining Churned Customers, Churn Rate, and Churned Monthly Charges into a readable sentence. Uses FORMAT to display customer counts as whole numbers, churn rate to one decimal place, and monthly charges as whole-dollar currency. Results respond to the current filter context and are intended for narrative cards on the Churn Overview page.
+        measure 'Overview Insight' =
+                
+                VAR ChurnRateText =FORMAT([Churn Rate], "0.0%")
+                
+                VAR ChurnedCustomersText = FORMAT([Churned Customers], "#,##0")
+                
+                VAR ChargesText = FORMAT([Churned Monthly Charges], "$#,##0")
+                
+                RETURN
+                    ChurnedCustomersText
+                        & " customers have churned, representing "
+                        & ChurnRateText
+                        & " of the customer base and "
+                        & ChargesText
+                        & " in monthly charges."
+            lineageTag: beca92a2-0fc4-490a-ab03-f4513d0acc44
+
+
+        /// Returns a hexadecimal color code based on the selected PageContext page name. Uses blue for Churn Overview and green for Churn Drivers and Retention Opportunities. Intended for conditional formatting of page navigation elements. Returns blank when the selected page name does not match either specified value.
+        measure 'Page Navigator Color' =
+                
+                VAR CurrentPage =
+                    SELECTEDVALUE('PageContext'[PageName])
+                
+                RETURN
+                SWITCH(
+                    CurrentPage,
+                    "Churn Overview", "#2F5597",
+                    "Churn Drivers & Retention Opportunities", "#548235"
+                )
+            lineageTag: 44b32a52-cfdc-404e-b65e-b84022609b68
+
+
+        /// Returns the static text Customer Churn Analysis. Used as a consistent report title across report pages and is not affected by customer data filters.
+        measure 'Report Title' = "Customer Churn Analysis"
+            lineageTag: 8b342ceb-ed73-4810-b6f9-f81a05b8da4c
+
+
+        /// Counts distinct customers whose churn status is No within the current filter context. Uses Total Customers with an explicit non-churn filter. Represents customers identified as retained or not churned in the dataset and supports retention rate and customer composition analysis.
+        measure 'Retained Customers' = CALCULATE([Total Customers],'Churn-Dataset'[Churn]="No")
+            formatString: #,0
+            displayFolder: Churn
+            lineageTag: 8de90144-f1d3-4fe0-9cd8-b851fc24aa92
+
+
+        /// Calculates the percentage of customers whose churn status is No by dividing Retained Customers by Total Customers. Responds to the current filter context and returns zero when the denominator is zero or blank. Represents the non-churned proportion of the dataset rather than a time-based customer retention rate.
+        measure 'Retention Rate' = DIVIDE([Retained Customers],[Total Customers],0)
+            formatString: 0.00%;-0.00%;0.00%
+            displayFolder: Churn
+            lineageTag: 92a1fbb2-1346-40f9-901f-2e1846352a2e
+
+
+        /// Generates a dynamic narrative explaining the hypothetical customer and financial impact of the selected churn reduction percentage. Combines Selected Reduction Rate, Customers Potentially Retained, and Monthly Charges Potentially Retained into a readable sentence. Intended for the Retention Impact Simulator and should be interpreted as an illustrative scenario rather than a statistically validated prediction.
+        measure 'Retention Scenario Insight' =
+                
+                "Reducing churn by "
+                    & FORMAT([Selected Reduction Rate], "0%")
+                    & " could retain approximately "
+                    & FORMAT([Customers Potentially Retained], "#,##0")
+                    & " customers, representing "
+                    & FORMAT([Monthly Charges Potentially Retained], "$#,##0")
+                    & " in monthly charges."
+            lineageTag: 2473fe7a-d97b-4856-82bf-50c4d931ee84
+
+
+        /// Converts the selected whole-number churn reduction percentage into a decimal rate for use in retention scenario calculations. For example, a selected value of 10 becomes 0.10. Returns zero when no single valid parameter value is selected. Used by Customers Potentially Retained and Monthly Charges Potentially Retained.
+        measure 'Selected Reduction Rate' =
+                
+                DIVIDE(
+                    SELECTEDVALUE(
+                        'Potential Churn Reduction %'[Potential Churn Reduction %],
+                        0
+                    ),
+                    100
+                )
+            lineageTag: d3199d29-9ccb-43f8-96f6-25a8245691c2
+
+            annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+
+        /// Counts distinct customer IDs within the current filter context. Serves as the primary customer population measure and denominator for churn and retention rates. Assumes customerID uniquely identifies customers. Responds to report slicers and visual-level filters.
+        measure 'Total Customers' =
+                
+                DISTINCTCOUNT('Churn-Dataset'[customerID])
+            formatString: #,0
+            displayFolder: Churn
+            lineageTag: a16cb452-33db-4825-afab-540831366871
+
+
+        /// Calculates the sum of monthly charges for customers within the current filter context, including churned and retained customers unless filtered otherwise. Represents the combined monthly billing amounts recorded in the dataset. Used as the base financial measure for churn-related charge calculations and comparisons; it does not represent historical recognized revenue.
+        measure 'Total Monthly Charges' = SUM('Churn-Dataset'[MonthlyCharges])
+            formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+            displayFolder: Financials
+            lineageTag: afb8dc5f-5a72-43f8-8f73-ac6e5fd7b88d
+
+            annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+
+    ref table 'Potential Churn Reduction %'
+
+        /// Returns the selected whole-number value from the Potential Churn Reduction percentage parameter. Defaults to 10 when no single parameter value is selected. Intended to provide the parameter selection for What-if analysis. Values represent percentage points before conversion to a decimal rate.
+        measure 'Potential Churn Reduction % Value' = SELECTEDVALUE('Potential Churn Reduction %'[Potential Churn Reduction %], 10)
+            formatString: 0
+            lineageTag: e30a24ce-38ee-4adc-862b-72e726419be1

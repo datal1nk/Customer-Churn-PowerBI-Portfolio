@@ -1,0 +1,51 @@
+table 'Churn Metric Selector'
+	lineageTag: 830aee41-39f5-44e4-bd77-3e63e54d83fd
+
+	column 'Churn Metric Selector'
+		lineageTag: aa32aa5b-9193-4aa1-b2cb-9d0f027cf9fd
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Churn Metric Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Churn Metric Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Metric Selector Fields'
+		isHidden
+		lineageTag: 13bab39d-d6ba-476c-aaae-a81988353419
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Churn Metric Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn Metric Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 5e84739e-24a8-41ec-949c-60402c5b548b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Churn Metric Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Churn Rate", NAMEOF('Churn Measures Table'[Churn Rate]), 0),
+				    ("Churned Customers", NAMEOF('Churn Measures Table'[Churned Customers]), 1),
+				    ("Churned Monthly Charges", NAMEOF('Churn Measures Table'[Churned Monthly Charges]), 2),
+				    ("Average Tenure", NAMEOF('Churn Measures Table'[Average Tenure]), 3),
+				    ("Average Monthly Charge", NAMEOF('Churn Measures Table'[Average Monthly Charge]), 4)
+				}
+
+	annotation PBI_Id = 49169eeef6bc4a0393aab4789ac54fa8
+

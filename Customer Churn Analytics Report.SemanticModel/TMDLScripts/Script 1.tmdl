@@ -1,0 +1,233 @@
+createOrReplace
+
+	ref table 'Churn Measures Table'
+
+		/// Calculates the average monthly charge per customer within the current filter context. Includes both churned and retained customers unless filtered otherwise. Useful for comparing customer spending across contracts, services, and churn status.
+		measure 'Average Monthly Charge' = AVERAGE('Churn-Dataset'[MonthlyCharges])
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Financials
+			lineageTag: 935a673a-1b1e-47e8-b1fb-0addfbc09020
+
+			annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+		measure 'Average Tech Tickets' = AVERAGE('Churn-Dataset'[numTechTickets])
+			formatString: #,0.00
+			displayFolder: Tickets
+			lineageTag: 3a01f345-dc87-4975-808c-1282e927c21e
+
+		measure 'Average Tech Tickets - Churned' = CALCULATE([Average Tech Tickets],'Churn-Dataset'[Churn]="Yes")
+			formatString: #,0.00
+			displayFolder: Tickets
+			lineageTag: c5d8838c-1511-4132-b929-18a635476c0e
+
+		measure 'Average Tenure' = AVERAGE('Churn-Dataset'[tenure])
+			formatString: #,0.00
+			displayFolder: Tenure
+			lineageTag: 8c35f3c8-a6e1-4447-aec4-fc2322f3f4e4
+
+		measure 'Average Tenure - Churned' = CALCULATE([Average Tenure],'Churn-Dataset'[Churn]="Yes")
+			formatString: #,0.00
+			displayFolder: Tenure
+			lineageTag: 26f2a962-4092-4675-8da5-65636694a0ab
+
+		measure 'Churn Analysis Title' = ```
+				
+				"Churn Rate by " 
+				    &VALUES('Churn Analysis Dimension'[Select a Category to Update Graph Below]
+				    )
+				```
+			lineageTag: 5ff7b57f-3286-4c33-92de-5cc17b070cdb
+
+		/// The proportion of the number of churned customers over the number of total customers.
+		measure 'Churn Rate' =
+				
+				DIVIDE(
+				    [Churned Customers],
+				    [Total Customers]
+				)
+			formatString: 0.00%;-0.00%;0.00%
+			lineageTag: 03e0cefc-506b-4247-8e2c-19eab2d6e44e
+
+		measure 'Churn Rate Variance' =
+				
+				[Churn Rate]
+				    - CALCULATE(
+				        [Churn Rate],
+				        REMOVEFILTERS(
+				            'Churn-Dataset'[Contract],
+				            'Churn-Dataset'[InternetService],
+				            'Churn-Dataset'[PaymentMethod],
+				            'Churn-Dataset'[TechSupport],
+				            'Churn-Dataset'[OnlineSecurity],
+				            'Churn-Dataset'[Tenure Band]
+				        )
+				    )
+			formatString: 0.00
+			lineageTag: 0ddca1ac-8c21-46be-a067-87ee3fa34eda
+
+		measure 'Churned Customers' =
+				
+				CALCULATE(
+				    [Total Customers],
+				    'Churn-Dataset'[Churn] = "Yes"
+				)
+			formatString: #,0
+			displayFolder: Churn
+			lineageTag: 8e2e14fe-d68e-464e-b0a1-51bb746d442c
+
+		measure 'Churned Monthly Charges' = CALCULATE([Total Monthly Charges],'Churn-Dataset'[Churn]="Yes")
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Financials
+			lineageTag: cb9c2710-72af-4398-acf2-b5efe54e00fd
+
+			annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+		measure 'Churned Monthly Charges %' = DIVIDE([Churned Monthly Charges],[Total Monthly Charges],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Financials
+			lineageTag: 84c6fbbf-b453-405c-a135-be5dcbed1865
+
+		measure 'Current Page' =
+				
+				SELECTEDVALUE(
+				    PageContext[PageName],
+				    "Unknown"
+				)
+			lineageTag: c39449a0-4103-41a9-a413-627551ba4a9f
+
+		measure 'Customers Potentially Retained' =
+				
+				ROUND([Churned Customers] * [Selected Reduction Rate], 0)
+			formatString: #,0
+			lineageTag: 87b6c0d2-66cd-47b5-ad45-0fea864d2a04
+
+		measure 'Dynamic Bar Chart Title' = ```
+				
+				VAR SelectedDimension=
+				    SELECTCOLUMNS(
+				        SUMMARIZE(
+				            'Churn Analysis Dimension',
+				            'Churn Analysis Dimension'[Select a Category to Update Graph Below],
+				            'Churn Analysis Dimension'[FieldParameter Fields]
+				        ),
+				        "Label",
+				        'Churn Analysis Dimension'[Select a Category to Update Graph Below]
+				    )
+				VAR SelectedMetric = 
+				    SELECTCOLUMNS(
+				        SUMMARIZE(
+				            'Churn Metric Selector',
+				            'Churn Metric Selector'[Churn Metric Selector],
+				            'Churn Metric Selector'[Churn Metric Selector Fields]
+				        ),
+				        "Label",
+				        'Churn Metric Selector'[Churn Metric Selector]
+				    )
+				
+				RETURN
+				    IF(COUNTROWS(SelectedDimension)=1
+				            && COUNTROWS(SelectedMetric)=1,
+				        CONCATENATEX(SelectedMetric, [Label])
+				            & " by "
+				            & CONCATENATEX(SelectedDimension, [Label]),
+				        "Customer Churn Analysis"
+				    )
+				```
+			lineageTag: a59e43d7-cd8c-4f73-b590-3dc85203db95
+
+		measure 'Field Parameter Title' = SELECTEDVALUE('Churn Analysis Dimension'[FieldParameter Fields])
+			lineageTag: 8aade090-9282-456a-b65f-758b3c23014d
+
+		measure 'Monthly Charges Potentially Retained' = [Churned Monthly Charges] *[Selected Reduction Rate]
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			lineageTag: a7ee4336-0027-4431-9183-b3379dd56f87
+
+			annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+		measure 'Overview Insight' =
+				
+				VAR ChurnRateText =FORMAT([Churn Rate], "0.0%")
+				
+				VAR ChurnedCustomersText = FORMAT([Churned Customers], "#,##0")
+				
+				VAR ChargesText = FORMAT([Churned Monthly Charges], "$#,##0")
+				
+				RETURN
+				    ChurnedCustomersText
+				        & " customers have churned, representing "
+				        & ChurnRateText
+				        & " of the customer base and "
+				        & ChargesText
+				        & " in monthly charges."
+			lineageTag: beca92a2-0fc4-490a-ab03-f4513d0acc44
+
+		measure 'Page Navigator Color' =
+				
+				VAR CurrentPage =
+				    SELECTEDVALUE('PageContext'[PageName])
+				
+				RETURN
+				SWITCH(
+				    CurrentPage,
+				    "Churn Overview", "#2F5597",
+				    "Churn Drivers & Retention Opportunities", "#548235"
+				)
+			lineageTag: 44b32a52-cfdc-404e-b65e-b84022609b68
+
+		measure 'Report Title' = "Customer Churn Analysis"
+			lineageTag: 8b342ceb-ed73-4810-b6f9-f81a05b8da4c
+
+		measure 'Retained Customers' = CALCULATE([Total Customers],'Churn-Dataset'[Churn]="No")
+			formatString: #,0
+			displayFolder: Churn
+			lineageTag: 8de90144-f1d3-4fe0-9cd8-b851fc24aa92
+
+		measure 'Retention Rate' = DIVIDE([Retained Customers],[Total Customers],0)
+			formatString: 0.00%;-0.00%;0.00%
+			displayFolder: Churn
+			lineageTag: 92a1fbb2-1346-40f9-901f-2e1846352a2e
+
+		measure 'Retention Scenario Insight' =
+				
+				"Reducing churn by "
+				    & FORMAT([Selected Reduction Rate], "0%")
+				    & " could retain approximately "
+				    & FORMAT([Customers Potentially Retained], "#,##0")
+				    & " customers, representing "
+				    & FORMAT([Monthly Charges Potentially Retained], "$#,##0")
+				    & " in monthly charges."
+			lineageTag: 2473fe7a-d97b-4856-82bf-50c4d931ee84
+
+		measure 'Selected Reduction Rate' =
+				
+				DIVIDE(
+				    SELECTEDVALUE(
+				        'Potential Churn Reduction %'[Potential Churn Reduction %],
+				        0
+				    ),
+				    100
+				)
+			lineageTag: d3199d29-9ccb-43f8-96f6-25a8245691c2
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		measure 'Total Customers' =
+				
+				DISTINCTCOUNT('Churn-Dataset'[customerID])
+			formatString: #,0
+			displayFolder: Churn
+			lineageTag: a16cb452-33db-4825-afab-540831366871
+
+		measure 'Total Monthly Charges' = SUM('Churn-Dataset'[MonthlyCharges])
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+			displayFolder: Financials
+			lineageTag: afb8dc5f-5a72-43f8-8f73-ac6e5fd7b88d
+
+			annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	ref table 'Potential Churn Reduction %'
+
+		measure 'Potential Churn Reduction % Value' = SELECTEDVALUE('Potential Churn Reduction %'[Potential Churn Reduction %], 10)
+			formatString: 0
+			lineageTag: e30a24ce-38ee-4adc-862b-72e726419be1
+

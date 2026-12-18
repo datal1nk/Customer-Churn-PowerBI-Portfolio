@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "253f4ef887e80cc7b8ca",
+  "displayName": "Churn Drivers & Retention Opportunities",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "427e6241e75170218260",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "PageContext"
+              }
+            },
+            "Property": "PageName"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "p",
+              "Entity": "PageContext",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "p"
+                          }
+                        },
+                        "Property": "PageName"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Churn Drivers & Retention Opportunities'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F7FB'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "394f62ad9fa252ffa231",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "514ebc13560e4c39ff71",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "0a4f547a94ab2e0b317b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "9fbab42ef003c88e2dbe",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "a7d1e597a6e6c079caea",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "be7cd7a07789d7a06540",
+      "type": "NoFilter"
+    },
+    {
+      "source": "45cf23c420d67c90ec29",
+      "target": "ba088bef8fdbd63c72b3",
+      "type": "NoFilter"
+    }
+  ]
+}

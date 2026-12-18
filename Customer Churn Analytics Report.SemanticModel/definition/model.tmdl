@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Churn-Dataset","Churn Measures Table"]
+
+annotation PBI_ProTooling = ["DevMode","TMDLView_Desktop"]
+
+ref table Churn-Dataset
+ref table 'Churn Measures Table'
+ref table 'Churn Analysis Dimension'
+ref table 'Potential Churn Reduction %'
+ref table PageContext
+ref table 'Churn Metric Selector'
+
+ref cultureInfo en-US
+

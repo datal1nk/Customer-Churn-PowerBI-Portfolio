@@ -1,0 +1,98 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 283.6406282628256,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Churn-Dataset",
+          "nodeLineageTag": "1c887c73-b069-43de-a6aa-cfeb327e9bb1",
+          "size": {
+            "height": 556.86817988334087,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 98
+          },
+          "nodeIndex": "Churn Measures Table",
+          "nodeLineageTag": "243dd21f-ae49-4efb-97ee-1d1fe586473d",
+          "size": {
+            "height": 418.19659854632414,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 74
+          },
+          "nodeIndex": "Churn Analysis Dimension",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 38
+          },
+          "nodeIndex": "Potential Churn Reduction %",
+          "nodeLineageTag": "c11ec6ca-654b-4d82-baa4-edc89956ada8",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 84.954751433732639
+          },
+          "nodeIndex": "PageContext",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 202.43408994167044
+          },
+          "nodeIndex": "Churn Metric Selector",
+          "nodeLineageTag": "830aee41-39f5-44e4-bd77-3e63e54d83fd",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 89.549935619462758,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

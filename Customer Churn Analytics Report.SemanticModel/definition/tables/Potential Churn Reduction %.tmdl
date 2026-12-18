@@ -1,0 +1,27 @@
+table 'Potential Churn Reduction %'
+	lineageTag: c11ec6ca-654b-4d82-baa4-edc89956ada8
+
+	/// Returns the selected whole-number value from the Potential Churn Reduction percentage parameter. Defaults to 10 when no single parameter value is selected. Intended to provide the parameter selection for What-if analysis. Values represent percentage points before conversion to a decimal rate.
+	measure 'Potential Churn Reduction % Value' = SELECTEDVALUE('Potential Churn Reduction %'[Potential Churn Reduction %], 10)
+		formatString: 0
+		lineageTag: e30a24ce-38ee-4adc-862b-72e726419be1
+
+	column 'Potential Churn Reduction %'
+		formatString: 0
+		lineageTag: df5bf8ae-d4ba-414b-bd7d-3febb4e0b01b
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Potential Churn Reduction %' = calculated
+		mode: import
+		source = GENERATESERIES(0, 25, 1)
+
+	annotation PBI_Id = 60f493e86f8e4a62867ee07a5ba0e701
+

@@ -1,0 +1,53 @@
+table 'Churn Analysis Dimension'
+	lineageTag: b67d0c8b-4490-4eae-bd17-91104e9788e8
+
+	column 'Select a Category to Update Graph Below'
+		lineageTag: fa7c90ef-7f51-45d8-9813-585ff9eceb73
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'FieldParameter Order'
+
+		relatedColumnDetails
+			groupByColumn: 'FieldParameter Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FieldParameter Fields'
+		isHidden
+		lineageTag: 46919e73-5ca5-40cc-bb32-d5d298fcbfd3
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'FieldParameter Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FieldParameter Order'
+		isHidden
+		formatString: 0
+		lineageTag: 16661b4b-edde-4656-b2bf-c4c7d451f0be
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Churn Analysis Dimension' = calculated
+		mode: import
+		source =
+				{
+				    ("Contract", NAMEOF('Churn-Dataset'[Contract]), 0),
+				    ("Internet Service", NAMEOF('Churn-Dataset'[InternetService]), 1),
+				    ("Payment Method", NAMEOF('Churn-Dataset'[PaymentMethod]), 2),
+				    ("Tenure Band", NAMEOF('Churn-Dataset'[Tenure Band]), 3),
+				    ("Tech Support", NAMEOF('Churn-Dataset'[TechSupport]), 4),
+				    ("Online Security", NAMEOF('Churn-Dataset'[OnlineSecurity]), 5),
+				    ("Paperless Billing", NAMEOF('Churn-Dataset'[PaperlessBilling]), 6)
+				}
+
+	annotation PBI_Id = 18cdac05712c4b2da6ba1ae3fc6cf164
+

@@ -1,0 +1,25 @@
+table PageContext
+	lineageTag: 3ab453f9-dcfc-4d30-aa17-5c4e70924830
+
+	column PageName
+		lineageTag: 01fb6bf9-050e-4365-997e-c73bbf012589
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PageName]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PageContext = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "PageName", STRING,
+				    {
+				        {"Churn Overview"},
+				        {"Churn Drivers & Retention Opportunities"}
+				    }
+				)
+
+	annotation PBI_Id = 6ada6017bd4e4b95bd5d07b232a9dfa6
+
