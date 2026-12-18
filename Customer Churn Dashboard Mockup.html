@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Churn Analysis — Dashboard Design</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #F5F7FB;
+      --header: #111827;
+      --blue: #2563EB;
+      --teal: #14B8A6;
+      --green: #10B981;
+      --red: #EF4444;
+      --ink: #1F2937;
+      --muted: #64748B;
+      --line: #E5E7EB;
+      --white: #FFFFFF;
+      --shadow: 0 5px 16px rgba(15, 23, 42, .07);
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; padding: 28px; }
+
+    .intro, .guide {
+      width: min(100%, 1440px);
+      margin: 0 auto 18px;
+    }
+
+    .intro h1 { margin: 0 0 5px; font-size: 24px; }
+    .intro p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .tabs {
+      width: min(100%, 1440px);
+      display: flex;
+      gap: 8px;
+      margin: 0 auto 12px;
+    }
+
+    .tabs button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--muted);
+      font: 600 13px "Segoe UI", Arial, sans-serif;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+
+    .tabs button[aria-selected="true"] {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .page {
+      position: relative;
+      width: min(100%, 1440px);
+      aspect-ratio: 16 / 9;
+      margin: 0 auto 26px;
+      overflow: hidden;
+      border: 1px solid #DCE3ED;
+      border-radius: 12px;
+      background: var(--canvas);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, .12);
+      container-type: inline-size;
+    }
+
+    .page[hidden] { display: none; }
+
+    .topbar {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 8.15%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.67%;
+      background: var(--header);
+      color: var(--white);
+    }
+
+    .brand { display: grid; gap: 2px; }
+    .brand strong { font-size: clamp(13px, 1.15cqw, 21px); letter-spacing: -.02em; }
+    .brand span { color: #94A3B8; font-size: clamp(8px, .58cqw, 11px); letter-spacing: .11em; text-transform: uppercase; }
+
+    .nav { display: flex; gap: 8px; align-items: center; }
+    .nav span {
+      border-radius: 7px;
+      padding: .62em .95em;
+      color: #CBD5E1;
+      font-size: clamp(8px, .72cqw, 13px);
+      white-space: nowrap;
+    }
+    .nav .active { background: var(--blue); color: var(--white); font-weight: 600; }
+
+    .filter, .kpi, .panel, .sim-card {
+      position: absolute;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .filter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.1%;
+      color: var(--ink);
+    }
+
+    .filter span { color: var(--muted); font-size: clamp(8px, .68cqw, 12px); }
+    .filter b { font-size: clamp(8px, .75cqw, 14px); font-weight: 600; }
+    .chevron { color: var(--muted); font-size: 14px; }
+
+    .kpi {
+      top: 19.44%;
+      height: 11.85%;
+      padding: 1.1% 1.2%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #overview-page > .kpi:nth-of-type(1) { left: 1.67%; width: 19.27%; }
+    #overview-page > .kpi:nth-of-type(2) { left: 20.94%; width: 19.27%; }
+    #overview-page > .kpi:nth-of-type(3) { left: 40.21%; width: 19.27%; }
+    #overview-page > .kpi:nth-of-type(4) { left: 59.48%; width: 19.27%; }
+    #overview-page > .kpi:nth-of-type(5) { left: 79.58%; width: 18.75%; }
+    .kpi label { color: var(--muted); font-size: clamp(8px, .72cqw, 13px); }
+    .kpi strong { margin-top: 6px; font-size: clamp(15px, 1.55cqw, 28px); letter-spacing: -.03em; }
+    .kpi small { margin-top: 4px; color: var(--muted); font-size: clamp(7px, .62cqw, 11px); }
+    .kpi .red { color: var(--red); }
+    .kpi .green { color: var(--green); }
+    .kpi .blue { color: var(--blue); }
+    #drivers-page > .kpi { padding: .65% 1%; }
+    #drivers-page > .kpi label { font-size: clamp(7px, .6cqw, 11px); line-height: 1.15; }
+    #drivers-page > .kpi strong { margin-top: 4px; font-size: clamp(12px, 1.05cqw, 19px); }
+    #drivers-page > .kpi small { display: none; }
+
+    .panel { padding: 1.15% 1.25%; }
+    .panel h2, .sim-card h2 {
+      margin: 0;
+      font-size: clamp(9px, .88cqw, 16px);
+      line-height: 1.3;
+      font-weight: 650;
+    }
+    .sub { margin-top: 4px; color: var(--muted); font-size: clamp(7px, .62cqw, 11px); }
+
+    .chart-placeholder {
+      position: absolute;
+      inset: 24% 4% 12%;
+      border-radius: 5px;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0, transparent 24%, #EDF1F6 24.5%, transparent 25%);
+    }
+    .chart-placeholder:after {
+      content: "Existing Power BI visual · live model values";
+      position: absolute;
+      inset: auto 0 0;
+      color: #94A3B8;
+      text-align: center;
+      font-size: clamp(7px, .6cqw, 11px);
+    }
+
+    .bar-set {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 13%;
+      height: 66%;
+      display: flex;
+      align-items: end;
+      justify-content: space-around;
+      opacity: .76;
+    }
+    .bar-set i {
+      width: 7%;
+      height: 34%;
+      border-radius: 4px 4px 0 0;
+      background: #BFDBFE;
+    }
+    .bar-set i:nth-child(2n) { height: 52%; background: #93C5FD; }
+    .bar-set i:nth-child(3n) { height: 74%; background: var(--blue); }
+
+    .heatmap {
+      position: absolute;
+      inset: 25% 7% 12%;
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .heatmap i { border-radius: 4px; background: #DBEAFE; }
+    .heatmap i:nth-child(4n) { background: #BFDBFE; }
+    .heatmap i:nth-child(5n) { background: #FECACA; }
+    .heatmap i:nth-child(7n) { background: #FEE2E2; }
+
+    .insight { display: flex; flex-direction: column; justify-content: center; }
+    .insight .live-note { margin-top: 15px; color: var(--muted); font-size: clamp(9px, .8cqw, 14px); line-height: 1.6; }
+    .insight .accent { width: 34px; height: 3px; margin: 14px 0 0; border-radius: 2px; background: var(--teal); }
+
+    .table-preview {
+      position: absolute;
+      inset: 25% 5% 10%;
+      display: grid;
+      grid-template-columns: 1.1fr repeat(3, 1fr);
+      grid-template-rows: 1.1fr repeat(3, 1fr);
+      gap: 4px;
+      color: #94A3B8;
+      font-size: clamp(6px, .55cqw, 10px);
+    }
+    .table-preview i { border-radius: 3px; background: #F1F5F9; }
+    .table-preview i:nth-child(4n) { background: #ECFDF5; }
+    .table-preview i:nth-child(5n) { background: #FEF2F2; }
+
+    .sim-card { padding: 1.2%; }
+    .sim-card .sub { line-height: 1.5; }
+    .slider {
+      position: relative;
+      height: 6px;
+      margin: 14px 5px 4px;
+      border-radius: 6px;
+      background: #DBEAFE;
+    }
+    .slider:before { content: ""; position: absolute; width: 44%; height: 100%; border-radius: inherit; background: var(--blue); }
+    .slider:after {
+      content: "";
+      position: absolute;
+      left: 44%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border: 3px solid var(--white);
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 1px #93C5FD;
+      transform: translate(-50%, -50%);
+    }
+    .sim-value { margin-top: 11px; color: var(--blue); font-size: clamp(12px, 1.1cqw, 20px); font-weight: 650; }
+    .sim-output { margin-top: 7px; color: var(--muted); font-size: clamp(7px, .62cqw, 11px); }
+    .dots {
+      position: absolute;
+      inset: 25% 8% 13%;
+      background:
+        radial-gradient(circle at 15% 66%, #60A5FA 0 4px, transparent 5px),
+        radial-gradient(circle at 28% 42%, #14B8A6 0 6px, transparent 7px),
+        radial-gradient(circle at 43% 72%, #93C5FD 0 7px, transparent 8px),
+        radial-gradient(circle at 57% 33%, #2563EB 0 8px, transparent 9px),
+        radial-gradient(circle at 72% 54%, #2DD4BF 0 5px, transparent 6px),
+        radial-gradient(circle at 86% 22%, #60A5FA 0 6px, transparent 7px);
+      opacity: .55;
+    }
+
+    .ticket-bars {
+      position: absolute;
+      inset: 28% 7% 14%;
+      display: flex;
+      align-items: end;
+      gap: 4%;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .ticket-bars i {
+      flex: 1;
+      height: 32%;
+      border-radius: 4px 4px 0 0;
+      background: #BFDBFE;
+    }
+    .ticket-bars i:nth-child(2n) { height: 49%; background: var(--blue); }
+    .ticket-bars i:nth-child(3n) { height: 67%; background: #14B8A6; }
+    .ticket-bars i:nth-child(4n) { height: 40%; background: #93C5FD; }
+
+    .legend { display: flex; gap: 12px; margin-top: 9px; color: var(--muted); font-size: clamp(7px, .6cqw, 11px); }
+    .panel > .legend { position: absolute; z-index: 1; left: 5%; bottom: 3%; }
+    .legend span:before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--green); }
+    .legend span:last-child:before { background: var(--red); }
+    .legend.metric-series span:first-child:before { background: var(--blue); }
+
+    .guide {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--white);
+    }
+    .guide h2 { margin: 0 0 12px; font-size: 16px; }
+    .guide p, .guide li { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .guide ul { margin: 0; padding-left: 18px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .swatch i { width: 18px; height: 18px; border: 1px solid rgba(15,23,42,.08); border-radius: 5px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid #EEF2F7; text-align: left; white-space: nowrap; }
+    th { color: var(--ink); font-weight: 650; }
+    td { color: var(--muted); }
+    .note { grid-column: 1 / -1; margin: 0; padding-top: 12px; border-top: 1px solid #EEF2F7; }
+
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      .guide { grid-template-columns: 1fr; padding: 14px; }
+      .note { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <h1>Customer Churn Analysis</h1>
+    <p>16:9 report layout mockup · chart placeholders are illustrative only; report values remain live from the PBIP model.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Dashboard mockup pages">
+    <button id="overview-tab" role="tab" aria-selected="true" aria-controls="overview-page">Churn Overview</button>
+    <button id="drivers-tab" role="tab" aria-selected="false" aria-controls="drivers-page">Churn Drivers &amp; Retention</button>
+  </div>
+
+  <section class="page" id="overview-page" role="tabpanel" aria-labelledby="overview-tab">
+    <header class="topbar">
+      <div class="brand">
+        <strong>Customer Churn Analysis</strong>
+        <span>Customer analytics</span>
+      </div>
+      <nav class="nav" aria-label="Report navigation">
+        <span class="active">Churn Overview</span>
+        <span>Churn Drivers &amp; Retention</span>
+      </nav>
+    </header>
+
+    <div class="filter" style="left:1.67%;top:9.63%;width:25.3%;height:8.33%">
+      <div><span>ANALYSIS DIMENSION</span><br><b>Field parameter selector</b></div><i class="chevron">⌄</i>
+    </div>
+    <div class="filter" style="left:27.81%;top:9.63%;width:23.44%;height:8.33%">
+      <div><span>MEASURE</span><br><b>Metric selector</b></div><i class="chevron">⌄</i>
+    </div>
+
+    <article class="kpi"><label>Total Customers</label><strong class="blue">Live value</strong><small>Existing measure</small></article>
+    <article class="kpi"><label>Churned Customers</label><strong class="red">Live value</strong><small>Existing measure</small></article>
+    <article class="kpi"><label>Churn Rate</label><strong class="red">Live value</strong><small>Existing measure</small></article>
+    <article class="kpi"><label>Churned Monthly Charges</label><strong class="red">Live value</strong><small>Existing measure</small></article>
+    <article class="kpi"><label>Average Tenure · Churned</label><strong class="blue">Live value</strong><small>Existing measure</small></article>
+
+    <article class="panel" style="left:1.67%;top:32.78%;width:47.4%;height:26.67%">
+      <h2>Dynamic churn analysis</h2><div class="sub">Field parameter + measure selector</div>
+      <div class="chart-placeholder"><div class="bar-set"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </article>
+    <article class="panel" style="left:49.9%;top:32.78%;width:48.43%;height:26.67%">
+      <h2>Tenure Profile</h2><div class="sub">Customer volume with churn rate overlay</div>
+      <div class="chart-placeholder"><div class="bar-set"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="legend metric-series"><span>Customers</span><span>Churn rate</span></div>
+    </article>
+    <article class="panel" style="left:1.67%;top:60.93%;width:30.73%;height:33.9%">
+      <h2>Churn heat map</h2><div class="sub">Contract × internet service</div>
+      <div class="table-preview"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </article>
+    <article class="panel" style="left:33.23%;top:60.93%;width:32.3%;height:33.9%">
+      <h2>Churn proportion by contract</h2><div class="sub">Retained and churned customers</div>
+      <div class="chart-placeholder"><div class="bar-set"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="legend"><span>Retained</span><span>Churned</span></div>
+    </article>
+    <article class="panel insight" style="left:66.35%;top:60.93%;width:31.98%;height:33.9%">
+      <h2>Churn Insights</h2>
+      <div class="accent"></div>
+      <div class="live-note">Dynamic narrative from the existing churn, customer, and monthly charge measures.</div>
+    </article>
+  </section>
+
+  <section class="page" id="drivers-page" role="tabpanel" aria-labelledby="drivers-tab" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <strong>Customer Churn Analysis</strong>
+        <span>Drivers &amp; retention opportunities</span>
+      </div>
+      <nav class="nav" aria-label="Report navigation">
+        <span>Churn Overview</span>
+        <span class="active">Churn Drivers &amp; Retention</span>
+      </nav>
+    </header>
+
+    <div class="filter" style="left:1.67%;top:9.63%;width:20.73%;height:12.59%">
+      <div><span>CONTRACT FILTER</span><br><b>Existing contract slicer</b></div><i class="chevron">⌄</i>
+    </div>
+    <article class="panel" style="left:1.67%;top:23.7%;width:47.08%;height:28.89%">
+      <h2>Key Influencers</h2><div class="sub">Existing churn target and explanatory fields</div>
+      <div class="chart-placeholder" style="top:26%"><div class="bar-set"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </article>
+    <article class="panel" style="left:51.15%;top:23.7%;width:47.18%;height:28.89%">
+      <h2>Contract and internet service</h2><div class="sub">Customer volume · churn rate · churned monthly charges</div>
+      <div class="heatmap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </article>
+    <article class="panel" style="left:1.67%;top:54.26%;width:30.73%;height:40.55%">
+      <h2>Customer segment opportunities</h2><div class="sub">Customer scale, churn rate and charges exposure</div>
+      <div class="chart-placeholder"><div class="dots"></div></div>
+    </article>
+    <article class="panel" style="left:33.44%;top:54.26%;width:30.73%;height:40.55%">
+      <h2>Support tickets by tech ticket group</h2><div class="sub">Customer count and churn rate from the existing visual</div>
+      <div class="chart-placeholder"><div class="ticket-bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="legend metric-series"><span>Customers</span><span>Churn rate</span></div>
+    </article>
+    <article class="sim-card" style="left:65.2%;top:54.26%;width:33.13%;height:15.37%">
+      <h2>Retention Impact Simulator</h2>
+      <div class="sub">Existing what-if reduction parameter</div>
+      <div class="slider"></div>
+      <div class="sim-value">Selected scenario · live input</div>
+    </article>
+    <article class="kpi" style="left:65.2%;top:71.1%;width:15.63%;height:10.37%">
+      <label>Customers Potentially Retained</label><strong class="green">Live value</strong><small>Existing measure</small>
+    </article>
+    <article class="kpi" style="left:82%;top:71.1%;width:16.33%;height:10.37%">
+      <label>Monthly Charges Potentially Retained</label><strong class="green">Live value</strong><small>Existing measure</small>
+    </article>
+    <article class="panel" style="left:65.2%;top:82.6%;width:33.13%;height:12.22%">
+      <h2>Scenario insight</h2>
+      <div class="sub">Dynamic retention narrative from existing what-if measures.</div>
+    </article>
+  </section>
+
+  <section class="guide" aria-label="Design guide">
+    <div>
+      <h2>Style system</h2>
+      <div class="swatches">
+        <span class="swatch"><i style="background:#F5F7FB"></i>Canvas #F5F7FB</span>
+        <span class="swatch"><i style="background:#111827"></i>Header #111827</span>
+        <span class="swatch"><i style="background:#2563EB"></i>Primary #2563EB</span>
+        <span class="swatch"><i style="background:#14B8A6"></i>Secondary #14B8A6</span>
+        <span class="swatch"><i style="background:#10B981"></i>Retained / positive #10B981</span>
+        <span class="swatch"><i style="background:#EF4444"></i>Churned / negative #EF4444</span>
+        <span class="swatch"><i style="background:#1F2937"></i>Text #1F2937</span>
+        <span class="swatch"><i style="background:#64748B"></i>Muted text #64748B</span>
+      </div>
+      <ul>
+        <li>Segoe UI throughout; 16–20 px card headings and 28–36 px KPI callouts at full 1920 × 1080.</li>
+        <li>8 px corner radius, 1 px #E5E7EB border, subtle 6 px blur shadow.</li>
+        <li>Use 16 px gutters and 32 px outer margins, with consistent 16–18 px gaps between visual rows.</li>
+        <li>Keep retained green and churned red consistent; use blue/teal for neutral analysis series.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Exact Power BI placement (1920 × 1080)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Page / visual</th><th>X</th><th>Y</th><th>W</th><th>H</th></tr></thead>
+          <tbody>
+            <tr><td>Both · dark navigation header</td><td>0</td><td>0</td><td>1920</td><td>88</td></tr>
+            <tr><td>Overview · dimension / metric selectors</td><td>32 / 534</td><td>104</td><td>486 / 450</td><td>90</td></tr>
+            <tr><td>Overview · KPI group</td><td>32</td><td>210</td><td>1480</td><td>128</td></tr>
+            <tr><td>Overview · churned tenure KPI</td><td>1528</td><td>210</td><td>360</td><td>128</td></tr>
+            <tr><td>Overview · dynamic bar / tenure profile</td><td>32 / 958</td><td>354</td><td>910 / 930</td><td>288</td></tr>
+            <tr><td>Overview · heat map / proportion / insight</td><td>32 / 638 / 1274</td><td>658</td><td>590 / 620 / 614</td><td>366</td></tr>
+            <tr><td>Drivers · contract slicer</td><td>32</td><td>104</td><td>398</td><td>136</td></tr>
+            <tr><td>Drivers · key influencers / matrix</td><td>32 / 982</td><td>256</td><td>904 / 906</td><td>312</td></tr>
+            <tr><td>Drivers · scatter / ticket / simulator input</td><td>32 / 642 / 1252</td><td>586</td><td>590 / 590 / 636</td><td>438 / 438 / 166</td></tr>
+            <tr><td>Drivers · scenario cards / narrative</td><td>1252 / 1568 / 1252</td><td>768 / 768 / 892</td><td>300 / 320 / 636</td><td>112 / 112 / 132</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note">Recreation: open the PBIP in Power BI Desktop, apply the palette and Segoe UI theme, set page backgrounds to #F5F7FB, then use the listed coordinates in the Format pane. Existing measures, field parameters, slicers, interactions, and ticket visual are retained; the preview placeholders do not represent actual data. Optional bookmark toggle: add only if you create distinct visual states (for example, driver detail vs. ticket detail); no new toggle is imposed on the existing report.</p>
+  </section>
+
+  <script>
+    const tabs = document.querySelectorAll('[role="tab"]');
+    const pages = document.querySelectorAll('[role="tabpanel"]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+      pages.forEach((page) => { page.hidden = page.id !== tab.getAttribute('aria-controls'); });
+    }));
+  </script>
+</body>
+</html>
