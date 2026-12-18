@@ -2,8 +2,6 @@
 
 An interactive two-page Power BI report exploring customer churn, segment patterns, support activity, and illustrative retention scenarios using a sample telecom customer dataset.
 
-> **Status:** In progress. The screenshots and Power BI project files will be added as the report is finalized.
-
 ## Project overview
 
 **Business question:** Which customer segments are most associated with churn, how much monthly billing is associated with churned customers, and where might retention teams investigate first?
@@ -39,7 +37,7 @@ These are **associations**, not proven causes of churn.
 - Tenure profile with customer counts and churn rates
 - Dynamic summary narrative
 
-![Churn Overview screenshot to be added](assets/screenshots/churn-overview.png)
+<img width="1828" height="1027" alt="Churn Overview Page" src="https://github.com/user-attachments/assets/89931eb2-9c8b-45f9-a4ee-6d29d40ff921" />
 
 ### 2. Churn Drivers & Retention Opportunities
 - Key Influencers analysis
@@ -47,7 +45,7 @@ These are **associations**, not proven causes of churn.
 - Customer-segment analysis
 - What-if retention impact simulator
 
-![Churn Drivers screenshot to be added](assets/screenshots/churn-drivers.png)
+<img width="1825" height="1024" alt="Churn Drivers and Retention Opportunities" src="https://github.com/user-attachments/assets/4f948f15-3cb5-45ee-8b04-4c1060d5b9bb" />
 
 ## Power BI techniques
 
@@ -60,7 +58,7 @@ These are **associations**, not proven causes of churn.
 - Numeric What-if parameter with scenario measures
 - TMDL measure documentation using `///` descriptions
 
-See [Measure notes](docs/measures.md) for selected calculations and caveats.
+See [Measure notes](Customer%20Churn%20Analytics%20Report.SemanticModel/definition/tables/Churn%20Measures%20Table.tmdl) for selected calculations and caveats.
 
 ## Data preparation
 
@@ -76,39 +74,7 @@ See [Measure notes](docs/measures.md) for selected calculations and caveats.
 - **Retention simulator** applies a user-selected hypothetical reduction to the churned cohort. It is not a trained forecast or measured intervention result.
 - Key Influencers shows relationships in the data and should not be presented as causal proof.
 
-## Repository structure
-
-```text
-Customer-Churn-PowerBI-Portfolio/
-├── README.md
-├── .gitignore
-├── assets/
-│   └── screenshots/       # Exported report images
-├── data/                  # Dataset provenance notes; no raw dataset by default
-├── docs/
-│   ├── data-dictionary.md
-│   └── measures.md
-├── powerbi/               # Add actual .pbip/.Report/.SemanticModel from Desktop
-└── theme/                 # Optional theme JSON exported from report
-```
-
-## Open the report
-
-1. Download or clone this repository.
-2. Once included, open the `.pbip` file in the `powerbi/` directory using Power BI Desktop.
-3. Update source paths to point to a **locally obtained, permitted copy** of the sample dataset and refresh.
-
-**Note:** No working PBIP/PBIX file has been included in this starter repository bundle. Do not create fake `.pbip`, `.pbix`, or TMDL files as placeholders.
-
 ## Source and credits
 
 - Source supplied for this project: `02 Customer Churn-Dataset.xlsx`, a telecom churn practice workbook. **Verify the original publisher/license before redistributing it.**
 - Report development and analysis: Demetri Lales.
-
-## Next steps
-
-- [ ] Export and add screenshots to `assets/screenshots/`.
-- [ ] Save the real report as a Power BI Project (.pbip) and add the generated project files under `powerbi/`.
-- [ ] Add the finalized measure TMDL and optional report theme.
-- [ ] Test opening/refreshing the checked-in project on another machine.
-- [ ] Update this README to reflect the finished report and any additional visuals.
